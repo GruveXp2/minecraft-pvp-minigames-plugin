@@ -5,6 +5,7 @@ import dev.gruve.minigames.menu.Menu
 import dev.gruve.minigames.botbows.stat.ResultDisplay
 import dev.gruve.minigames.botbows.avatar.PlayerAvatar
 import dev.gruve.minigames.botbows.games.BotBowsGame
+import dev.gruve.minigames.botbows.games.ClassicGame
 import dev.gruve.minigames.botbows.games.IcyRavineGame
 import dev.gruve.minigames.botbows.games.SpaceStationGame
 import dev.gruve.minigames.botbows.games.SteamPunkGame
@@ -166,6 +167,7 @@ class Lobby(val id: Int) {
         }
         if (settings.mapSettings.isVoteMode) settings.hazardSettings.syncWithMap(settings.mapSettings.currentMap)
         botBowsGame = when (settings.mapSettings.currentMap) {
+            BotBowsMap.CLASSIC_ARENA -> ClassicGame(settings)
             BotBowsMap.ICY_RAVINE -> IcyRavineGame(settings)
             BotBowsMap.STEAMPUNK -> SteamPunkGame(settings)
             BotBowsMap.SPACE_STATION -> SpaceStationGame(settings)
