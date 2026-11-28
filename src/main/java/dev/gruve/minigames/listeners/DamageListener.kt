@@ -96,8 +96,9 @@ class DamageListener : Listener {
             DamageCause.PROJECTILE -> {
                 if (e.damageSource.damageType == BukkitDamageType.ENDER_PEARL) e.isCancelled = true
             }
-
-            DamageCause.CAMPFIRE, DamageCause.DROWNING, DamageCause.FALL, DamageCause.ENTITY_EXPLOSION -> e.isCancelled = true
+            // contact: stalagmite, berrybush, cactus, falling anvil etc
+            DamageCause.CAMPFIRE, DamageCause.DROWNING, DamageCause.FALL, DamageCause.ENTITY_EXPLOSION, DamageCause.CONTACT
+                 -> e.isCancelled = true
 
             DamageCause.LAVA -> {
                 e.isCancelled = true
