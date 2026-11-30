@@ -14,9 +14,11 @@ class ClassicGame(settings: Settings) : BotBowsGame(settings) {
     override fun postGame(winningTeam: BotBowsTeam?) {
         super.postGame(winningTeam) //TODO make it onGameEnd instead like the rest, ofc also onRound/GameStar
         spinningLightTask.cancel()
+        spinningLightTask2.cancel()
     }
 
     var spinningLightTask: BukkitTask = SpinningLight().runTaskTimer(Main.plugin, 0, 1)
+    var spinningLightTask2: BukkitTask = SpinningLight().runTaskTimer(Main.plugin, 12, 1)
 
     companion object {
         val LIGHT_SPIRAL_LOC = Location(Main.WORLD, -238.0, 15.0, -168.0)
@@ -25,7 +27,7 @@ class ClassicGame(settings: Settings) : BotBowsGame(settings) {
     private class SpinningLight : BukkitRunnable() {
         var ticks = 0
         var dir = Vector(0, 0, 0)
-        var currentLoc = LIGHT_SPIRAL_LOC
+        var currentLoc = LIGHT_SPIRAL_LOC.clone()
         override fun run() {
             ticks++
             if (ticks % 3 == 0) {
