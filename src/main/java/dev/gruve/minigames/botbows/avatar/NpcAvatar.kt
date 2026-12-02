@@ -34,6 +34,7 @@ class NpcAvatar : BotBowsAvatar {
         setMaxHp(bp.settings.maxHealth)
         setHp(bp.hp)
         teamManager = previousAvatar.teamManager
+        setColor(bp.team.color)
     }
 
     override fun message(component: Component) {
