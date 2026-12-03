@@ -94,6 +94,7 @@ class PlayerAvatar : BotBowsAvatar {
         cleanupBattle()
         player.inventory.setItem(0, BotBows.MENU_ITEM)
         player.getAttribute(Attribute.MAX_HEALTH)!!.baseValue = 20.0
+        player.health = 20.0
         player.getAttribute(Attribute.MOVEMENT_SPEED)!!.baseValue = 0.1
     }
 
