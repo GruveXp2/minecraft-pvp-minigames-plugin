@@ -55,24 +55,21 @@ class LaserTrap(bp: BotBowsPlayer, hotBarSlot: Int) : Ability(bp, hotBarSlot, Ab
         emitter = null
     }
 
-    inner class LaserEmitter(block: Block, face: BlockFace) : BukkitRunnable() {
-        private val origin: Location
+    inner class LaserEmitter(var block: Block, face: BlockFace) : BukkitRunnable() {
+        private val origin: Location = block.location.add(0.5, 0.5, 0.5)
         private val center: Location
         private val end: Location
         private val offset: Vector
-        private val laserUnitOffset: Vector
+        private val laserUnitOffset: Vector = face.getDirection()
         private val length: Int
-        private val color: Color
-        private val world: World
-        private val opponents: MutableList<BotBowsPlayer>
+        private val color = bp.team.dyeColor.color
+        private val world = block.world
+        private val opponents = bp.team.oppositeTeam.players
 
         init {
-            var block = block
-            origin = block.location.add(0.5, 0.5, 0.5)
-            laserUnitOffset = face.getDirection()
             val mid1 = Vector(0.5, 0.5, 0.5).add(face.getDirection().multiply(0.1)) // positions near the center of the block to check for if it collides with. //TODO: find out if there needs to be more checks and not just 2
             val mid2 = mid1.add(face.getDirection().multiply(-0.2))
-            var length = 0
+            var length = 1
 
             for (i in 0..99) {
                 block = block.getRelative(face)
@@ -99,9 +96,6 @@ class LaserTrap(bp: BotBowsPlayer, hotBarSlot: Int) : Ability(bp, hotBarSlot, Ab
             offset.setX(abs(offset.getX())).setY(abs(offset.getY())).setZ(abs(offset.getZ())) // Its just abs() for every x y z
 
             this.length = length
-            color = bp.team.dyeColor.color
-            opponents = bp.team.oppositeTeam.players
-            world = center.getWorld()
         }
 
         override fun run() {
