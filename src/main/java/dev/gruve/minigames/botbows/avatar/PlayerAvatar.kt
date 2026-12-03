@@ -41,6 +41,7 @@ class PlayerAvatar : BotBowsAvatar {
         setSpeed(bp.settings.speed)
         sneakBar = BossBar.bossBar(Component.text("Sneaking cooldown"), 0f, BossBar.Color.WHITE, BossBar.Overlay.NOTCHED_10)
         teamManager = previousAvatar.teamManager
+        teamManager.showTo(player)
     }
 
     override fun message(component: Component) {
