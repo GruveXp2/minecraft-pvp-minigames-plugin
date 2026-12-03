@@ -294,7 +294,7 @@ open class BotBowsGame(val settings: Settings) {
         }
         team1.reset()
         team2.reset()
-        lobby.reset()
+        if (Main.plugin.isEnabled) lobby.reset() else lobby.destroy()
         botBowsGiver?.cancel()
     }
 

@@ -193,6 +193,7 @@ class Lobby(val id: Int) {
     }
 
     fun destroy() {
+        spectators.toSet().forEach { removeSpectator(it) }
         players.values.forEach { it.destroy() }
     }
 
