@@ -22,6 +22,7 @@ import org.bukkit.entity.Player
 import org.bukkit.entity.ThrownPotion
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
+import org.bukkit.event.block.BlockPlaceEvent
 import org.bukkit.event.entity.*
 import org.bukkit.event.player.*
 import org.bukkit.inventory.ItemStack
@@ -136,6 +137,22 @@ class AbilityListener : Listener {
         attackerBp.getAbility(AbilityType.BUBBLE_JET).use()
     }
 
+    @EventHandler
+    fun onBlockPlace(e: BlockPlaceEvent) {
+        val bp = BotBows.getBotBowsPlayer(e.player) ?: return
+        val type = AbilityType.fromItem(e.itemInHand) ?: return
+
+        if (type == AbilityType.LASER_TRAP) {
+            val face = e.blockAgainst.getFace(e.blockPlaced)!!
+
+            if (!e.blockReplacedState.type.isAir) {
+                e.isCancelled = true
+                return
+            }
+            (bp.getAbility(type) as LaserTrap).onPlace(BlockPlace(e.blockPlaced, face))
+        }
+    }
+
     companion object {
         fun onAbilityUse(e: PlayerInteractEvent) {
             val p = e.player
@@ -177,17 +194,6 @@ class AbilityListener : Listener {
                     (bp.getAbility(type) as CreeperTrap).trigger(EntityPlace(placeLoc))
                 }
 
-                AbilityType.LASER_TRAP -> {
-                    val clickedBlock = e.clickedBlock ?: return
-                    val face = e.blockFace
-                    val spawnBlock = clickedBlock.getRelative(face)
-                    if (!spawnBlock.type.isAir) {
-                        e.isCancelled = true
-                        return
-                    }
-                    (bp.getAbility(type) as LaserTrap).onPlace(BlockPlace(spawnBlock, face))
-                }
-
                 AbilityType.BABY_POTION, AbilityType.CHARGE_POTION, AbilityType.KARMA_POTION -> PotionAbility.createPotionRadiusEffect(bp)
                 AbilityType.HEALING -> {
                     if (bp.isFullyHealed) {
@@ -195,7 +201,7 @@ class AbilityListener : Listener {
                         bp.avatar.message(Component.text("You are already fully healed", NamedTextColor.YELLOW))
                     }
                 }
-                AbilityType.SPLASH_BOW, AbilityType.COOL_ROD -> {}
+                AbilityType.SPLASH_BOW, AbilityType.COOL_ROD, AbilityType.LASER_TRAP -> {}
             }
         }
 
