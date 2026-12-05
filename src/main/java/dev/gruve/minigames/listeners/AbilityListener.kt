@@ -149,7 +149,7 @@ class AbilityListener : Listener {
                 e.isCancelled = true
                 return
             }
-            (bp.getAbility(type) as LaserTrap).onPlace(BlockPlace(e.blockPlaced, face))
+            (bp.getAbility(type) as LaserTrap).onPlace(BlockPlace(e.blockPlaced, e.blockAgainst, face))
         }
     }
 

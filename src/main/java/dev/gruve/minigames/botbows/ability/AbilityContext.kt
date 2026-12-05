@@ -13,5 +13,5 @@ interface AbilityContext {
 
     data class Launch(val projectile: Projectile)
 
-    data class BlockPlace(val block: Block, val face: BlockFace)
+    data class BlockPlace(val block: Block, val blockAgainst: Block, val face: BlockFace)
 }

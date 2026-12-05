@@ -15,9 +15,9 @@ import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.Particle
 import org.bukkit.Particle.DustOptions
-import org.bukkit.World
 import org.bukkit.block.Block
 import org.bukkit.block.BlockFace
+import org.bukkit.block.Skull
 import org.bukkit.block.data.type.Slab
 import org.bukkit.block.data.type.Stairs
 import org.bukkit.block.data.type.Wall
@@ -30,12 +30,28 @@ class LaserTrap(bp: BotBowsPlayer, hotBarSlot: Int) : Ability(bp, hotBarSlot, Ab
 
     override fun onPlace(ctx: BlockPlace) {
         Bukkit.getScheduler().runTaskLater(Main.plugin, Runnable {
-            removeLaser()
-            emitter = LaserEmitter(ctx.block, ctx.face).apply {
+            val isSameLocation = ctx.blockAgainst == emitter?.block
+            if (isSameLocation) {
+                updateEmitterOrientation(ctx)
+            }
+            removeLaser(!isSameLocation)
+            val laserBlock = if (isSameLocation) ctx.blockAgainst else ctx.block
+            emitter = LaserEmitter(laserBlock, ctx.face).apply {
                 runTaskTimer(Main.plugin, 0, 1)
             }
             use()
         }, 1)
+    }
+
+    private fun updateEmitterOrientation(ctx: BlockPlace) {
+        val skinProfile = (ctx.block.state as Skull).profile
+        ctx.blockAgainst.blockData = ctx.block.blockData
+        ctx.block.type = Material.AIR
+
+        (ctx.blockAgainst.state as Skull).apply {
+            profile = skinProfile
+            update()
+        }
     }
 
     override fun unequip() {
@@ -50,12 +66,12 @@ class LaserTrap(bp: BotBowsPlayer, hotBarSlot: Int) : Ability(bp, hotBarSlot, Ab
         removeLaser()
     }
 
-    private fun removeLaser() {
-        emitter?.remove()
+    private fun removeLaser(removeBlock: Boolean = true) {
+        emitter?.remove(removeBlock)
         emitter = null
     }
 
-    inner class LaserEmitter(var block: Block, face: BlockFace) : BukkitRunnable() {
+    inner class LaserEmitter(val block: Block, face: BlockFace) : BukkitRunnable() {
         private val origin: Location = block.location.add(0.5, 0.5, 0.5)
         private val center: Location
         private val end: Location
@@ -70,19 +86,19 @@ class LaserTrap(bp: BotBowsPlayer, hotBarSlot: Int) : Ability(bp, hotBarSlot, Ab
             val mid1 = Vector(0.5, 0.5, 0.5).add(face.getDirection().multiply(0.1)) // positions near the center of the block to check for if it collides with. //TODO: find out if there needs to be more checks and not just 2
             val mid2 = mid1.add(face.getDirection().multiply(-0.2))
             var length = 1
-
+            var currentBlock = block
             for (i in 0..99) {
-                block = block.getRelative(face)
+                currentBlock = currentBlock.getRelative(face)
 
-                if (block.type.isAir || !block.isSolid || Util.isBlockMiddleTransparent(block.type)) {
+                if (currentBlock.type.isAir || !currentBlock.isSolid || Util.isBlockMiddleTransparent(currentBlock.type)) {
                     length++
                     continue
                 }
-                val blockData = block.blockData
-                if (block.type.isOccluding()) break
+                val blockData = currentBlock.blockData
+                if (currentBlock.type.isOccluding()) break
 
                 if (blockData is Stairs || blockData is Slab || blockData is Wall) { // handling when the ray hits blocks that it should or shouldnt pass thru
-                    val shape = block.blockData.getCollisionShape(block.location)
+                    val shape = currentBlock.blockData.getCollisionShape(currentBlock.location)
                     if (!shape.boundingBoxes.isEmpty()) {
                         val hit = shape.boundingBoxes.any { mid1 in it || mid2 in it }
                         if (hit) break
@@ -90,9 +106,9 @@ class LaserTrap(bp: BotBowsPlayer, hotBarSlot: Int) : Ability(bp, hotBarSlot, Ab
                 }
                 length++
             }
-            end = block.location.add(0.5, 0.5, 0.5).subtract(face.getDirection().multiply(0.6))
+            end = currentBlock.location.add(0.5, 0.5, 0.5).subtract(face.getDirection().multiply(0.6))
             offset = face.getDirection().multiply(-length / 2)
-            center = block.location.add(offset).add(0.5, 0.5, 0.5)
+            center = currentBlock.location.add(offset).add(0.5, 0.5, 0.5)
             offset.setX(abs(offset.getX())).setY(abs(offset.getY())).setZ(abs(offset.getZ())) // Its just abs() for every x y z
 
             this.length = length
@@ -149,9 +165,9 @@ class LaserTrap(bp: BotBowsPlayer, hotBarSlot: Int) : Ability(bp, hotBarSlot, Ab
             )
         }
 
-        fun remove() {
+        fun remove(removeBlock: Boolean) {
             cancel()
-            origin.block.type = Material.AIR
+            if (removeBlock) origin.block.type = Material.AIR
         }
     }
 }
